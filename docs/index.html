@@ -3,262 +3,176 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Audio-Only Dyadic 3D Facial Motion Generation via Joint Autoregressive Modeling — project page.">
+  <meta name="description" content="Audio-only generation of 3D facial motion for both participants in a conversation.">
   <title>Audio-Only Dyadic 3D Facial Motion Generation via Joint Autoregressive Modeling</title>
   <style>
-    :root { color-scheme: light; --ink:#202635; --muted:#687181; --blue:#4263eb; --line:#e4e8ef; }
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; scroll-padding-top:24px; }
-    body { margin:0; font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:#fff; line-height:1.65; }
-    a { color:var(--blue); text-decoration:none; }
-    a:hover { text-decoration:underline; }
-    button { font:inherit; }
-    button, a { -webkit-tap-highlight-color:transparent; }
-    :focus-visible { outline:3px solid #8298ff; outline-offset:4px; }
-    .wrap { width:min(1440px, calc(100% - 40px)); margin:auto; }
-    header { text-align:center; padding:82px 0 44px; }
-    .eyebrow { color:var(--blue); font-size:12px; font-weight:750; letter-spacing:.17em; text-transform:uppercase; }
-    h1 { font-size:clamp(20px, 2.35vw, 34px); line-height:1.25; letter-spacing:-.045em; margin:18px auto; font-weight:750; white-space:nowrap; }
-    .subtitle { color:var(--muted); font-size:18px; margin:20px auto 26px; white-space:nowrap; }
-    .links { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
-    .pill { display:inline-flex; align-items:center; gap:9px; padding:10px 21px; border:0; border-radius:30px; background:#252b37; color:white; font-size:14px; font-weight:600; }
-    .pill:hover { background:#3b4353; text-decoration:none; }
-    .pill:disabled { background:#edf0f5; color:#7a8392; cursor:default; }
-    .pill small { font-size:11px; font-weight:500; }
-    nav { display:flex; justify-content:center; flex-wrap:wrap; gap:24px; font-size:13px; margin-top:30px; }
-    nav a { color:var(--muted); }
-    section { padding:52px 0; }
-    .section-heading { margin-bottom:24px; }
-    h2 { font-size:30px; letter-spacing:-.035em; line-height:1.25; margin:8px 0 12px; }
-    .section-heading p { color:var(--muted); margin:0; white-space:nowrap; }
-    figure { margin:0; }
-    .stage { overflow:hidden; background:#f5f7fb; border:1px solid var(--line); border-radius:16px; }
-    .showcase-list { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; width:100%; margin:28px auto 0; }
-    .showcase-list > figure { min-width:0; }
-    .showcase-list video { max-height:none; }
-    .showcase-list figcaption { padding:10px 12px; font-size:12px; white-space:nowrap; }
-    .showcase-note { text-align:center; color:var(--muted); font-size:13px; margin-top:18px; }
-    .media-slot { position:relative; }
-    video { display:block; width:100%; background:#11151c; max-height:720px; }
-    .empty { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:10px; min-height:360px; padding:38px 24px; background:linear-gradient(145deg, #f8faff, #edf1f8); color:var(--muted); }
-    .empty strong { color:var(--ink); font-size:20px; font-weight:600; }
-    .empty span { font-size:14px; max-width:470px; }
-    .play-icon { display:grid; place-items:center; width:56px; height:56px; border-radius:50%; background:white; border:1px solid var(--line); color:var(--blue); margin-bottom:6px; }
-    figcaption { color:var(--muted); font-size:13px; padding:14px 18px; border-top:1px solid var(--line); background:#fff; }
-    .tinted { background:#f8f9fc; border-block:1px solid #eef0f5; }
-    .prose { margin:0 auto; }
-    .prose h2, .prose .eyebrow { text-align:center; }
-    .prose p { color:#586170; white-space:nowrap; }
-    .table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:12px; margin:16px 0 28px; background:white; }
-    table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-    caption { text-align:left; padding:16px 18px; font-weight:700; background:#f8f9fc; }
-    th, td { padding:12px 16px; text-align:right; border-top:1px solid var(--line); }
-    th:first-child { text-align:left; }
-    thead th { color:var(--muted); font-size:12px; font-weight:600; }
-    tbody th { font-weight:500; }
-    tr.ours { background:#eef1ff; }
-    tr.ours th { color:var(--blue); font-weight:750; }
-    td strong { color:var(--ink); font-weight:800; }
-    .results-note { font-size:13px; color:var(--muted); white-space:nowrap; }
-    .framework { margin-top:28px; background:white; }
-    .framework img { display:block; width:100%; height:auto; }
-    footer { padding:32px 0; border-top:1px solid var(--line); text-align:center; font-size:12px; color:var(--muted); }
-    [hidden] { display:none !important; }
-    @media (max-width:800px) {
-      h1, .subtitle, .section-heading p, .showcase-list figcaption, .prose p, .results-note { white-space:normal; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: #222;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.6;
     }
-    @media (max-width:640px) {
-      header { padding-top:50px; } section { padding:36px 0; }
-      .wrap { width:calc(100% - 32px); } .empty { min-height:250px; }
+    .container { width: min(1080px, calc(100% - 40px)); margin-inline: auto; }
+    header { padding: 64px 20px 38px; text-align: center; }
+    h1 {
+      max-width: 1280px;
+      margin: 0 auto 18px;
+      font-size: clamp(1.65rem, 2.7vw, 2.15rem);
+      font-weight: 650;
+      line-height: 1.22;
+      letter-spacing: -.025em;
+      text-wrap: balance;
     }
-    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+    a { color: #24537a; text-underline-offset: .2em; }
+    .authors { margin: 0 0 4px; font-size: 1.05rem; font-weight: 550; }
+    .affiliation, .correspondence { font-size: .875rem; color: #555; }
+    .correspondence { margin: 4px 0 16px; }
+    .project-link {
+      display: inline-block;
+      padding: 5px 16px;
+      border: 1px solid #d4d4d4;
+      border-radius: 5px;
+      color: #222;
+      font-size: .9rem;
+      text-decoration: none;
+    }
+    .project-link:hover { background: #f5f5f5; }
+    main { padding-bottom: 64px; }
+    section + section { margin-top: 48px; }
+    h2 {
+      margin: 0 0 18px;
+      font-size: 1.5rem;
+      font-weight: 650;
+      line-height: 1.25;
+      text-align: center;
+    }
+    p { margin: 0; }
+    figure { min-width: 0; margin: 0; }
+    video, img { display: block; width: 100%; height: auto; }
+    video { background: #171717; }
+    .examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .examples video { aspect-ratio: 16 / 9; object-fit: contain; }
+    figcaption, .note { color: #555; font-size: .875rem; }
+    figcaption { margin-top: 8px; text-align: center; }
+    .overview { max-width: 760px; margin-inline: auto; }
+    .comparison { max-width: 960px; margin-inline: auto; }
+    .table-scroll { overflow-x: auto; margin: 12px 0 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    caption { padding: 0 0 8px; font-weight: 650; text-align: left; }
+    th, td { padding: 8px 12px; border-bottom: 1px solid #e4e4e4; text-align: right; }
+    th:first-child { text-align: left; }
+    thead th { border-top: 1px solid #888; }
+    tbody th { font-weight: 500; }
+    tr.ours th { font-weight: 650; }
+    .media-error { margin: 8px 0; text-align: center; }
+    @media (max-width: 680px) {
+      .container { width: calc(100% - 32px); }
+      header { padding: 40px 16px 28px; }
+      .examples { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      section + section { margin-top: 36px; }
+    }
   </style>
 </head>
 <body>
-  <header class="wrap">
-    <div class="eyebrow">Research Project</div>
+  <header>
     <h1>Audio-Only Dyadic 3D Facial Motion Generation via Joint Autoregressive Modeling</h1>
-    <!-- Add confirmed author names and affiliations here. -->
-    <p class="subtitle">Generating 3D facial motion for two participants from conversational audio.</p>
-    <div class="links">
-      <button class="pill" id="paper-link" disabled>▤ &nbsp; arXiv <small>Coming soon</small></button>
-      <button class="pill" id="code-link" disabled>⌘ &nbsp; Code <small>Coming soon</small></button>
-    </div>
-    <nav aria-label="Page sections">
-      <a href="#demo">Demo</a><a href="#comparison">Comparisons</a><a href="#results">Results</a><a href="#method">Method</a>
-    </nav>
+    <p class="authors">Hyein Park<sup>1</sup>, Jun-Hwa Kim<sup>1,*</sup></p>
+    <p class="affiliation"><sup>1</sup> Department of Artificial Intelligence, Konyang University, Daejeon 35365, Republic of Korea</p>
+    <p class="correspondence"><sup>*</sup> Corresponding author: Jun-Hwa Kim (<a href="mailto:junhwakim@konyang.ac.kr">junhwakim@konyang.ac.kr</a>)</p>
+    <a class="project-link" href="https://github.com/hiinnnii/audio-dyadic-face/tree/main">Code</a>
   </header>
 
-  <main>
-    <section id="demo" class="wrap">
-      <div class="section-heading">
-        <div class="eyebrow">01 / See it in motion</div>
-        <h2>Generated conversations</h2>
-        <p>Three selected excerpts of speaking, listening, and turn transitions. Enable sound to follow the dialogue.</p>
-      </div>
-      <div id="showcase-list" class="showcase-list" aria-label="Three Ours examples"></div>
-      <p class="showcase-note">Generated from paired audio with our model.</p>
-    </section>
-
-    <div class="tinted">
-      <section id="comparison" class="wrap">
-        <div class="section-heading">
-          <div class="eyebrow">02 / Side-by-side comparison</div>
-          <h2>Compare the same conversation.</h2>
-          <p>Compare facial articulation, listening responses, and transitions between speaking and listening.</p>
-        </div>
-        <figure class="stage">
-          <div class="media-slot" id="comparison-media"></div>
-          <figcaption id="comparison-caption" aria-live="polite"></figcaption>
+  <main class="container">
+    <section id="demo" aria-label="Generated conversations">
+      <div class="examples">
+        <figure>
+          <video controls playsinline preload="metadata" src="media/project_clean/example_01.mp4" poster="media/project_clean/example_01_pair.jpg" aria-labelledby="example-01"></video>
+          <figcaption id="example-01">Participant A speaking</figcaption>
         </figure>
-        <p class="results-note">Rows show speaker A and listener B. DiffPoseTalk and ARTalk have no listening output. All methods share the same rendering setup.</p>
-      </section>
-    </div>
-
-    <section id="results" class="wrap">
-      <div class="section-heading">
-        <div class="eyebrow">03 / Quantitative evaluation</div>
-        <h2>ResponseNet test results.</h2>
-        <p>Our method achieves the lowest error on 8 of 12 reported metrics, including speaking LVE and MHD, and F-FID and P-FID for both roles.</p>
+        <figure>
+          <video controls playsinline preload="metadata" src="media/project_clean/example_02.mp4" poster="media/project_clean/example_02_pair.jpg" aria-labelledby="example-02"></video>
+          <figcaption id="example-02">Participant B speaking</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="metadata" src="media/project_clean/example_03.mp4" poster="media/project_clean/example_03_pair.jpg" aria-labelledby="example-03"></video>
+          <figcaption id="example-03">Turn transition</figcaption>
+        </figure>
       </div>
-      <p class="results-note">Lower is better for every metric. <strong>Bold</strong> indicates the minimum in each column. Ours is highlighted in blue.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Speaking results, scroll horizontally on small screens"><table>
-<caption>Speaking</caption>
-<thead><tr><th scope="col">Method</th><th scope="col">LVE ↓</th><th scope="col">MHD ↓</th><th scope="col">FDD ↓</th><th scope="col">PDD ↓</th><th scope="col">JDD ↓</th><th scope="col">F-FID ↓</th><th scope="col">P-FID ↓</th></tr></thead>
-<tbody>
-<tr><th scope="row">DiffPoseTalk</th><td>14.018</td><td>2.766</td><td>15.166</td><td>3.778</td><td>1.402</td><td>19.104</td><td>0.04385</td></tr>
-<tr><th scope="row">ARTalk</th><td>13.873</td><td>2.832</td><td>31.432</td><td>5.208</td><td>1.742</td><td>71.458</td><td>0.03878</td></tr>
-<tr><th scope="row">DualTalk</th><td>13.356</td><td>2.637</td><td>13.948</td><td><strong>2.394</strong></td><td><strong>0.823</strong></td><td>8.769</td><td>0.02979</td></tr>
-<tr><th scope="row">UniLS</th><td>13.187</td><td>3.013</td><td>29.671</td><td>3.495</td><td>1.494</td><td>75.619</td><td>0.02010</td></tr>
-<tr class="ours"><th scope="row">Ours</th><td><strong>12.809</strong></td><td><strong>2.488</strong></td><td><strong>13.935</strong></td><td>2.567</td><td>1.173</td><td><strong>2.863</strong></td><td><strong>0.00775</strong></td></tr>
-</tbody></table></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Listening results, scroll horizontally on small screens"><table>
-<caption>Listening</caption>
-<thead><tr><th scope="col">Method</th><th scope="col">FDD ↓</th><th scope="col">PDD ↓</th><th scope="col">JDD ↓</th><th scope="col">F-FID ↓</th><th scope="col">P-FID ↓</th></tr></thead>
-<tbody>
-<tr><th scope="row">DiffPoseTalk</th><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td></tr>
-<tr><th scope="row">ARTalk</th><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td></tr>
-<tr><th scope="row">DualTalk</th><td><strong>16.042</strong></td><td>2.972</td><td><strong>0.829</strong></td><td>9.843</td><td>0.01644</td></tr>
-<tr><th scope="row">UniLS</th><td>33.627</td><td>5.193</td><td>1.276</td><td>77.417</td><td>0.01378</td></tr>
-<tr class="ours"><th scope="row">Ours</th><td>17.950</td><td><strong>2.676</strong></td><td>0.908</td><td><strong>2.453</strong></td><td><strong>0.00446</strong></td></tr>
-</tbody></table></div>
-      <p class="results-note">DiffPoseTalk and ARTalk have no listening scores. DualTalk leads speaking PDD/JDD and listening FDD/JDD.</p>
     </section>
 
-    <section id="method" class="wrap">
-      <div class="prose">
-        <div class="eyebrow">04 / Overview</div>
-        <h2>Overall framework</h2>
-        <p>Given conversational audio, our model generates 3D facial motion for both participants across speaking, listening, and turn transitions.</p>
-        <!-- Replace with the approved paper abstract; do not add unverified performance claims. -->
-      </div>
-      <figure class="stage framework">
-        <a href="media/overall_framework/Overall%20Framework.png" target="_blank" rel="noopener">
-          <img src="media/overall_framework/Overall%20Framework.png" alt="Overall framework of audio-only dyadic 3D facial motion generation via joint autoregressive modeling" width="11324" height="6476" loading="lazy">
-        </a>
-        <figcaption>Overall framework. Click the image to view it at full resolution.</figcaption>
+    <section class="overview" id="overview">
+      <h2>Overview</h2>
+      <p>Given conversational audio, our model jointly generates 3D facial motion for both participants, including speaking, listening, and turn transitions.</p>
+    </section>
+
+    <section id="comparison">
+      <h2>Qualitative Comparison</h2>
+      <figure class="comparison">
+        <video controls playsinline preload="metadata" src="media/project_clean/comparison_main.mp4" poster="media/project_clean/comparison_main.jpg" aria-label="Comparison of facial motion across methods"></video>
+        <figcaption>Top row: speaker A. Bottom row: listener B. DiffPoseTalk and ARTalk have no listening output.</figcaption>
       </figure>
     </section>
 
-    <!-- Add ablations and BibTeX once the final paper is available. -->
+    <section id="results">
+      <h2>Quantitative Results on ResponseNet</h2>
+      <p class="note">Lower is better. Bold indicates the best result in each column.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Speaking results, scroll horizontally on small screens">
+        <table>
+      <caption>Speaking</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">LVE ↓</th><th scope="col">MHD ↓</th><th scope="col">FDD ↓</th><th scope="col">PDD ↓</th><th scope="col">JDD ↓</th><th scope="col">F-FID ↓</th><th scope="col">P-FID ↓</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">DiffPoseTalk</th><td>14.018</td><td>2.766</td><td>15.166</td><td>3.778</td><td>1.402</td><td>19.104</td><td>0.04385</td></tr>
+      <tr><th scope="row">ARTalk</th><td>13.873</td><td>2.832</td><td>31.432</td><td>5.208</td><td>1.742</td><td>71.458</td><td>0.03878</td></tr>
+      <tr><th scope="row">DualTalk</th><td>13.356</td><td>2.637</td><td>13.948</td><td><strong>2.394</strong></td><td><strong>0.823</strong></td><td>8.769</td><td>0.02979</td></tr>
+      <tr><th scope="row">UniLS</th><td>13.187</td><td>3.013</td><td>29.671</td><td>3.495</td><td>1.494</td><td>75.619</td><td>0.02010</td></tr>
+      <tr class="ours"><th scope="row">Ours</th><td><strong>12.809</strong></td><td><strong>2.488</strong></td><td><strong>13.935</strong></td><td>2.567</td><td>1.173</td><td><strong>2.863</strong></td><td><strong>0.00775</strong></td></tr>
+      </tbody>
+        </table>
+      </div>
+
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Listening results, scroll horizontally on small screens">
+        <table>
+      <caption>Listening</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">FDD ↓</th><th scope="col">PDD ↓</th><th scope="col">JDD ↓</th><th scope="col">F-FID ↓</th><th scope="col">P-FID ↓</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">DiffPoseTalk</th><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td></tr>
+      <tr><th scope="row">ARTalk</th><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td><td aria-label="Not reported">—</td></tr>
+      <tr><th scope="row">DualTalk</th><td><strong>16.042</strong></td><td>2.972</td><td><strong>0.829</strong></td><td>9.843</td><td>0.01644</td></tr>
+      <tr><th scope="row">UniLS</th><td>33.627</td><td>5.193</td><td>1.276</td><td>77.417</td><td>0.01378</td></tr>
+      <tr class="ours"><th scope="row">Ours</th><td>17.950</td><td><strong>2.676</strong></td><td>0.908</td><td><strong>2.453</strong></td><td><strong>0.00446</strong></td></tr>
+      </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2>Method</h2>
+      <figure>
+        <a href="media/overall_framework/Overall%20Framework.png" aria-label="View the full-resolution framework diagram">
+          <img src="media/overall_framework/Overall%20Framework.png" alt="Overall framework of the joint autoregressive model" width="11324" height="6476" loading="lazy">
+        </a>
+      </figure>
+    </section>
   </main>
-  <footer><div class="wrap">Audio-Only Dyadic 3D Facial Motion Generation via Joint Autoregressive Modeling</div></footer>
 
   <script>
-    // Ours: save_DualTalk/temporal_source_one_stage/cross/seed_0/best.pth
-    // Config: save_DualTalk/temporal_source_one_stage/cross/seed_0/config.json
-    // Training: experiments/token_lip_geometry/run_temporal_source.sh cross
-    // EDIT HERE: use relative paths to files included in your GitHub Pages repository.
-    // Leave URLs empty until the final assets/links are confirmed.
-    const PROJECT = {
-      paperUrl: "",
-      codeUrl: "https://github.com/hiinnnii/audio-dyadic-face/tree/main",
-      showcases: [
-  {
-    "label": "Example 01",
-    "src": "media/project_clean/example_01.mp4",
-    "poster": "media/project_clean/example_01_pair.jpg",
-    "caption": "Example 01 · A speaking · B listening"
-  },
-  {
-    "label": "Example 02",
-    "src": "media/project_clean/example_02.mp4",
-    "poster": "media/project_clean/example_02_pair.jpg",
-    "caption": "Example 02 · B speaking · A listening"
-  },
-  {
-    "label": "Example 03",
-    "src": "media/project_clean/example_03.mp4",
-    "poster": "media/project_clean/example_03_pair.jpg",
-    "caption": "Example 03 · Turn transition"
-  }
-],
-      comparison: {
-  "src": "media/project_clean/comparison_main.mp4",
-  "poster": "media/project_clean/comparison_main.jpg",
-  "caption": "Speaking and listening comparison on the same conversation."
-},
-    };
-
-    function enableLink(id, url, label) {
-      if (!url) return;
-      const anchor = document.createElement("a");
-      anchor.className = "pill";
-      anchor.href = url;
-      anchor.textContent = label;
-      document.getElementById(id).replaceWith(anchor);
-    }
-
-    function showMedia(id, asset, title) {
-      const slot = document.getElementById(id);
-      slot.querySelector("video")?.pause();
-      slot.replaceChildren();
-      const placeholder = document.createElement("div");
-      placeholder.className = "empty";
-      const icon = document.createElement("div");
-      icon.className = "play-icon";
-      icon.textContent = "▶";
-      icon.setAttribute("aria-hidden", "true");
-      const heading = document.createElement("strong");
-      heading.textContent = title;
-      const detail = document.createElement("span");
-      detail.textContent = "Video coming soon.";
-      placeholder.append(icon, heading, detail);
-      if (!asset.src) { slot.append(placeholder); return; }
-      const video = document.createElement("video");
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = "metadata";
-      video.setAttribute("aria-label", title);
-      if (asset.poster) video.poster = asset.poster;
+    const videos = document.querySelectorAll("video");
+    videos.forEach(video => {
       video.addEventListener("play", () => {
-        document.querySelectorAll("video").forEach(other => { if (other !== video) other.pause(); });
+        videos.forEach(other => {
+          if (other !== video) other.pause();
+        });
       });
-      video.addEventListener("error", () => {
-        detail.textContent = "This video could not be loaded. Please try again later.";
-        slot.replaceChildren(placeholder);
-      });
-      video.src = asset.src;
-      slot.append(video);
-    }
 
-    enableLink("paper-link", PROJECT.paperUrl, "▤ arXiv");
-    enableLink("code-link", PROJECT.codeUrl, "⌘ Code");
-    const showcaseList = document.getElementById("showcase-list");
-    PROJECT.showcases.forEach((example, i) => {
-      const figure = document.createElement("figure");
-      figure.className = "stage";
-      const slot = document.createElement("div");
-      slot.className = "media-slot";
-      slot.id = "showcase-media-" + i;
-      const caption = document.createElement("figcaption");
-      caption.textContent = example.caption;
-      figure.append(slot, caption);
-      showcaseList.append(figure);
-      showMedia(slot.id, example, example.label + " — original Ours");
+      video.addEventListener("error", () => {
+        const message = document.createElement("p");
+        message.className = "note media-error";
+        message.textContent = "Video unavailable.";
+        video.replaceWith(message);
+      });
     });
-    showMedia("comparison-media", PROJECT.comparison, "Model comparison");
-    document.getElementById("comparison-caption").textContent = PROJECT.comparison.caption;
   </script>
 </body>
 </html>
